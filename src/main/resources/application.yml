@@ -1,0 +1,140 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    import: optional:classpath:api-keys.yml
+  application:
+    name: manju-agent
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-api-key}
+      base-url: ${OPENAI_API_URL:https://api.openai.com}
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3307/manju_agent?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USERNAME:admin}
+    password: ${MYSQL_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.xixi.manjuagent.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  secret: manju-agent-secret-key-2024-secure-jwt-token
+  expiration: 86400000
+
+agent:
+  max-steps: 20
+  timeout-minutes: 30
+
+tools:
+  default-provider: ${TOOLS_DEFAULT_PROVIDER:doubao}  # 可选值: doubao, custom
+  text-to-image:
+    api-url: ${TEXT_TO_IMAGE_API_URL:https://api.example.com/text2image}
+    api-key: ${TEXT_TO_IMAGE_API_KEY:your-api-key}
+  image-to-video:
+    ffmpeg-path: /usr/bin/ffmpeg
+
+xixi:
+  auto-execute: true
+  default-style: anime
+
+models:
+  default: deepseek
+  deepseek:
+    api-url: ${DEEPSEEK_API_URL:https://api.deepseek.com}
+    api-key: ${DEEPSEEK_API_KEY:your-api-key}
+    enabled: true
+  qwen:
+    api-url: ${QWEN_API_URL:https://dashscope.aliyuncs.com}
+    api-key: ${QWEN_API_KEY:your-api-key}
+    enabled: true
+  jimeng:
+    api-url: ${JIMENG_API_URL:https://ark.cn-beijing.volces.com/api/v3}
+    api-key: ${JIMENG_API_KEY:your-api-key}
+    video-api-key: ${JIMENG_VIDEO_API_KEY:}
+    video-model-id: ${JIMENG_VIDEO_MODEL_ID:doubao-seedance-1-0-pro-fast-251015}
+    enabled: true
+
+multi-agent:
+  think-agent:
+    system-prompt: "你是一个智能任务规划助手，负责分析用户需求并生成详细的执行计划。"
+
+circuit-breaker:
+  enabled: true
+  failure-threshold: 5
+  success-threshold: 3
+  timeout-seconds: 30
+  reset-timeout-seconds: 60
+
+rate-limiter:
+  requests-per-second: 10
+  burst-capacity: 20
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket-name: ${MINIO_BUCKET_NAME:manju-agent}
+  image-bucket: ${MINIO_IMAGE_BUCKET:manju-images}
+  video-bucket: ${MINIO_VIDEO_BUCKET:manju-videos}
+  enabled: ${MINIO_ENABLED:true}  # 设置为false可完全跳过MinIO存储，直接使用原始URL
+
+doubao:
+  api-key: ${DOUBAO_API_KEY:your-doubao-api-key}
+  api-secret: ${DOUBAO_API_SECRET:your-doubao-api-secret}
+  text-to-image-url: https://aip.baidubce.com/rpc/2.0/ai_custom/v1/text2image/sd_xl
+  image-to-image-url: https://aip.baidubce.com/rpc/2.0/ai_custom/v1/image2image/sd_xl
+  text-to-video-url: https://aip.baidubce.com/rpc/2.0/ai_custom/v1/text2video
+  image-to-video-url: https://aip.baidubce.com/rpc/2.0/ai_custom/v1/image2video
+
+logging:
+  level:
+    com.xixi.manjuagent: DEBUG
+    org.springframework.security: INFO
+
+security:
+  ignored-paths:
+    - /api/auth/register
+    - /api/auth/login
+    - /api/agent/models
+    - /api/agent/tools
+    - /api/agent/status
+    - /health
+    - /error
+
+# RAG配置 - 检索增强生成
+rag:
+  enabled: ${RAG_ENABLED:true}
+  embedding-api-url: ${RAG_EMBEDDING_API_URL:http://ollama:11434/api/embeddings}
+  deepseek-api-key: ${DEEPSEEK_API_KEY:}
+  # 文档加载配置
+  knowledge-folder: ${RAG_KNOWLEDGE_FOLDER:knowledge}
+  load-from-folder: ${RAG_LOAD_FROM_FOLDER:true}
+  # 文档切割配置
+  chunk-size: ${RAG_CHUNK_SIZE:500}
+  chunk-overlap: ${RAG_CHUNK_OVERLAP:50}

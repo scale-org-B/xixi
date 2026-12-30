@@ -1,0 +1,14 @@
+# Dockerfile.minio
+# 使用 amazoncorretto:17 作为构建阶段，因为它已经包含时区数据
+FROM amazoncorretto:17 AS builder
+
+# 第二阶段：复制时区数据到 MinIO 镜像
+FROM minio/minio:RELEASE.2024-01-18T22-51-28Z
+
+# 从 builder 阶段复制时区数据
+COPY --from=builder /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+COPY --from=builder /usr/share/zoneinfo/Asia/Shanghai /usr/share/zoneinfo/Asia/Shanghai
+
+ENV TZ=Asia/Shanghai
+
+CMD ["server", "/data", "--console-address", ":9001"]

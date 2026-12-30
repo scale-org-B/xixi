@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xixi.manjuagent.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.xixi.manjuagent.entity.User">
+        <id column="id" property="id"/>
+        <result column="email" property="email"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="last_login_at" property="lastLoginAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, email, password, nickname, avatar, status, created_at, updated_at, last_login_at
+    </sql>
+
+</mapper>
